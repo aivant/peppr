@@ -1294,10 +1294,7 @@ def _all_anchor_combinations(
             "No chain in the pose can be mapped to a reference chain"
         )
     polymer_chain_mask = np.array(
-        [
-            not MoleculeType.of(chain) != MoleculeType.SMALL_MOLECULE
-            for chain in pose_chains
-        ]
+        [MoleculeType.of(chain) != MoleculeType.SMALL_MOLECULE for chain in pose_chains]
     )
     valid_anchor_mask = polymer_chain_mask & mappable_mask
     if not valid_anchor_mask.any():
