@@ -663,3 +663,27 @@ def test__to_mol_disconnected(disconnected: bool) -> None:
     else:
         mol = peppr.match._to_mol(mol_atom_array)
         assert mol.GetNumAtoms() == len(mol_atom_array), f"Failed for {ccd}"
+
+
+@pytest.mark.parametrize("polymer_res_name", ["ALA", "DA"])
+def test_anchor_prefers_polymer_over_small_molecule(polymer_res_name):
+    """
+    Check that :func:`_all_anchor_combinations()` selects polymer chains
+    (protein or nucleic acid) as anchors over small molecules, even when
+    the small molecule appears first and has more atoms.
+    """
+    ligand = peppr.standardize(info.residue("BTN"))
+    ligand.hetero[:] = True
+    ligand.chain_id[:] = "A"
+
+    polymer = peppr.standardize(info.residue(polymer_res_name))
+    polymer.hetero[:] = False
+    polymer.chain_id[:] = "B"
+
+    chains = [ligand, polymer]
+    entity_ids = np.array([0, 1])
+
+    anchors = list(
+        peppr.match._all_anchor_combinations(chains, entity_ids, chains, entity_ids)
+    )
+    assert anchors == [(1, 1)]
